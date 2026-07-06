@@ -32,6 +32,10 @@ export const ja = {
   typing: "入力中…",
   addedToCart: (name: string, price: string, store?: string) =>
     `「${name}」（${price}）をカートに追加しました。${store ? `${store}でもご覧いただけます。` : ""}PayPalまたはUSDT（BEP20）でお支払い可能です。`,
+  demoBannerLocal:
+    "デモモード — バックエンド未接続。ターミナルで npm run dev:all を実行してください。",
+  demoBannerProduction:
+    "APIサーバーに接続できません。商品検索・決済は制限モードで動作しています。",
   suggestions: [
     "楽天で1万円以下のランニングシューズ",
     "Shopeeベトナムの電子機器",

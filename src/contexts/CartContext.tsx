@@ -9,7 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import type { CartItem } from "@/lib/types";
-import { apiFetch } from "@/lib/api";
+import { apiFetch, checkApiHealth } from "@/lib/api";
 
 const CART_STORAGE_KEY = "fitfind_local_cart";
 
@@ -57,21 +57,29 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const refresh = useCallback(async () => {
-    try {
-      const data = await apiFetch<{ items: CartItem[]; total: number }>("/api/cart");
-      applyCart(data.items);
-      setApiOnline(true);
-    } catch {
-      const local = loadLocalCart();
-      applyCart(local);
-      setApiOnline(false);
-    } finally {
-      setLoading(false);
+    const online = await checkApiHealth();
+    setApiOnline(online);
+
+    if (online) {
+      try {
+        const data = await apiFetch<{ items: CartItem[]; total: number }>("/api/cart");
+        applyCart(data.items);
+      } catch {
+        applyCart(loadLocalCart());
+      }
+    } else {
+      applyCart(loadLocalCart());
     }
+
+    setLoading(false);
   }, [applyCart]);
 
   useEffect(() => {
     refresh();
+    const interval = setInterval(() => {
+      checkApiHealth().then(setApiOnline);
+    }, 60_000);
+    return () => clearInterval(interval);
   }, [refresh]);
 
   async function addItem(
@@ -80,44 +88,49 @@ export function CartProvider({ children }: { children: ReactNode }) {
     price = 0,
     currency?: string
   ) {
-    try {
-      const data = await apiFetch<{ items: CartItem[]; total: number }>("/api/cart", {
-        method: "POST",
-        body: JSON.stringify({ productId, productName }),
-      });
-      applyCart(data.items);
-      setApiOnline(true);
-    } catch {
-      setApiOnline(false);
-      const existing = loadLocalCart();
-      const idx = existing.findIndex((i) => i.productId === productId);
-      let next: CartItem[];
-      if (idx >= 0) {
-        next = existing.map((i, n) =>
-          n === idx ? { ...i, quantity: i.quantity + 1 } : i
-        );
-      } else {
-        next = [
-          ...existing,
-          { productId, name: productName, price, quantity: 1, currency },
-        ];
+    if (apiOnline) {
+      try {
+        const data = await apiFetch<{ items: CartItem[]; total: number }>("/api/cart", {
+          method: "POST",
+          body: JSON.stringify({ productId, productName }),
+        });
+        applyCart(data.items);
+        return;
+      } catch {
+        // fall through to local cart
       }
-      applyCart(next);
     }
+
+    const existing = loadLocalCart();
+    const idx = existing.findIndex((i) => i.productId === productId);
+    let next: CartItem[];
+    if (idx >= 0) {
+      next = existing.map((i, n) =>
+        n === idx ? { ...i, quantity: i.quantity + 1 } : i
+      );
+    } else {
+      next = [
+        ...existing,
+        { productId, name: productName, price, quantity: 1, currency },
+      ];
+    }
+    applyCart(next);
   }
 
   async function removeItem(productId: string) {
-    try {
-      const data = await apiFetch<{ items: CartItem[]; total: number }>(
-        `/api/cart/${productId}`,
-        { method: "DELETE" }
-      );
-      applyCart(data.items);
-      setApiOnline(true);
-    } catch {
-      setApiOnline(false);
-      applyCart(loadLocalCart().filter((i) => i.productId !== productId));
+    if (apiOnline) {
+      try {
+        const data = await apiFetch<{ items: CartItem[]; total: number }>(
+          `/api/cart/${productId}`,
+          { method: "DELETE" }
+        );
+        applyCart(data.items);
+        return;
+      } catch {
+        // fall through
+      }
     }
+    applyCart(loadLocalCart().filter((i) => i.productId !== productId));
   }
 
   return (

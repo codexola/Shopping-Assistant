@@ -50,7 +50,9 @@ function buildUrl(path: string): string {
 export async function checkApiHealth(): Promise<boolean> {
   try {
     const res = await fetch(buildUrl("/health"), { method: "GET", cache: "no-store" });
-    return res.ok;
+    if (!res.ok) return false;
+    const data = (await res.json()) as { status?: string; name?: string };
+    return data.status === "ok" || data.name === "FitFind API";
   } catch {
     return false;
   }

@@ -40,6 +40,7 @@ nginx -t && systemctl reload nginx
 # Firewall — port 80 for nginx, 4000 optional (close after nginx works)
 ufw allow 22/tcp
 ufw allow 80/tcp
+ufw allow 4001/tcp
 ufw --force enable
 
 echo ""

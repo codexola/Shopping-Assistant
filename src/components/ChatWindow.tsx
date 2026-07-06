@@ -22,7 +22,15 @@ export function ChatWindow() {
     { id: "welcome", role: "assistant", content: ja.welcome },
   ]);
   const [loading, setLoading] = useState(false);
+  const [isLocalhost, setIsLocalhost] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setIsLocalhost(
+      window.location.hostname === "localhost" ||
+        window.location.hostname === "127.0.0.1"
+    );
+  }, []);
 
   const scrollToBottom = useCallback(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -161,8 +169,14 @@ export function ChatWindow() {
     <div className="flex h-full min-h-0 flex-col">
       {apiOnline === false && (
         <div className="shrink-0 border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs text-amber-800">
-          デモモード — 一部機能がローカルで動作中。{" "}
-          <code className="rounded bg-amber-100 px-1">npm run dev:all</code> でフル機能を有効にできます。
+          {isLocalhost ? (
+            <>
+              {ja.demoBannerLocal}{" "}
+              <code className="rounded bg-amber-100 px-1">npm run dev:all</code>
+            </>
+          ) : (
+            ja.demoBannerProduction
+          )}
         </div>
       )}
 

@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 /**
- * Vercel production: set BACKEND_URL=http://103.179.45.111
- * (nginx on port 80) or http://103.179.45.111:4000 (direct)
+ * Vercel production: set BACKEND_URL=http://103.179.45.111:4001
+ * (FitFind API — port 4000 is used by another service on this VPS)
  *
  * Do NOT set NEXT_PUBLIC_API_URL — browser uses same-origin
  * rewrites to avoid mixed-content (HTTPS → HTTP) errors.
