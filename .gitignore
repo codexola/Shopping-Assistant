@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.env.local
+.env.production
+backend/.env
+backend/logs/
+data/analytics.jsonl
+*.log

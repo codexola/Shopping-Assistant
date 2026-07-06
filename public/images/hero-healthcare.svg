@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675">
+  <defs>
+    <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a365d"/>
+      <stop offset="50%" style="stop-color:#2c5282"/>
+      <stop offset="100%" style="stop-color:#ffb7c5;stop-opacity:0.6"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="675" fill="url(#heroGrad)"/>
+  <circle cx="200" cy="150" r="80" fill="#ffb7c5" opacity="0.3"/>
+  <circle cx="1000" cy="500" r="120" fill="#7cb342" opacity="0.2"/>
+  <rect x="300" y="200" width="600" height="350" rx="20" fill="white" opacity="0.95"/>
+  <rect x="330" y="230" width="200" height="15" rx="7" fill="#1a365d" opacity="0.3"/>
+  <rect x="330" y="260" width="350" height="10" rx="5" fill="#1a365d" opacity="0.15"/>
+  <rect x="330" y="285" width="300" height="10" rx="5" fill="#1a365d" opacity="0.15"/>
+  <circle cx="850" cy="350" r="60" fill="#1a365d" opacity="0.1"/>
+  <path d="M830 350 L850 330 L870 350 L850 370 Z" fill="#ffb7c5" opacity="0.8"/>
+  <text x="600" y="620" text-anchor="middle" fill="white" font-size="24" font-family="serif" opacity="0.8">FitFind Shopping Assistant</text>
+</svg>

@@ -1,0 +1,7 @@
+-- Crypto payment fields
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS payment_method VARCHAR(32) DEFAULT 'paypal';
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS crypto_tx_hash TEXT;
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS crypto_amount DECIMAL(18,6);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS crypto_currency VARCHAR(16);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS crypto_network VARCHAR(16);
+ALTER TABLE orders ADD COLUMN IF NOT EXISTS crypto_wallet TEXT;

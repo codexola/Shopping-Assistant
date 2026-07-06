@@ -1,0 +1,202 @@
+[
+  {
+    "id": "shoe_001",
+    "name": "Nike Air Zoom Pegasus",
+    "description": "Lightweight running shoe for daily training with responsive Zoom Air cushioning and breathable mesh upper.",
+    "price": 120,
+    "category": "running shoes",
+    "tags": ["running", "lightweight", "performance", "daily training"]
+  },
+  {
+    "id": "shoe_002",
+    "name": "Nike Revolution 6",
+    "description": "Budget-friendly everyday running shoe with soft foam midsole, ideal for beginners and casual joggers.",
+    "price": 80,
+    "category": "running shoes",
+    "tags": ["running", "budget", "beginner", "comfort"]
+  },
+  {
+    "id": "shoe_003",
+    "name": "Adidas Duramo SL",
+    "description": "Affordable running shoe with Cloudfoam cushioning for smooth, comfortable miles on pavement.",
+    "price": 90,
+    "category": "running shoes",
+    "tags": ["running", "budget", "cloudfoam", "road"]
+  },
+  {
+    "id": "shoe_004",
+    "name": "Brooks Ghost 15",
+    "description": "Neutral cushioned running shoe loved by marathoners for its smooth ride and reliable durability.",
+    "price": 140,
+    "category": "running shoes",
+    "tags": ["running", "neutral", "marathon", "cushioned"]
+  },
+  {
+    "id": "shoe_005",
+    "name": "New Balance Fresh Foam 1080v12",
+    "description": "Premium plush cushioning for long-distance runners seeking maximum comfort on every stride.",
+    "price": 160,
+    "category": "running shoes",
+    "tags": ["running", "long distance", "cushioned", "premium"]
+  },
+  {
+    "id": "shoe_006",
+    "name": "ASICS Gel-Kayano 30",
+    "description": "Stability running shoe with GEL technology for overpronators who need extra support on long runs.",
+    "price": 165,
+    "category": "running shoes",
+    "tags": ["running", "stability", "support", "overpronation"]
+  },
+  {
+    "id": "shoe_007",
+    "name": "Reebok Nano X3",
+    "description": "Versatile cross-training shoe built for gym workouts, HIIT, and functional fitness movements.",
+    "price": 130,
+    "category": "training shoes",
+    "tags": ["gym", "crossfit", "training", "HIIT", "workout"]
+  },
+  {
+    "id": "shoe_008",
+    "name": "Nike Metcon 8",
+    "description": "Flat, stable platform for weightlifting with flexible forefoot for dynamic gym exercises.",
+    "price": 150,
+    "category": "training shoes",
+    "tags": ["gym", "weightlifting", "crossfit", "training"]
+  },
+  {
+    "id": "shoe_009",
+    "name": "Under Armour Charged Assert 10",
+    "description": "Entry-level running shoe with Charged Cushioning at an unbeatable price point for budget shoppers.",
+    "price": 70,
+    "category": "running shoes",
+    "tags": ["running", "budget", "beginner", "value"]
+  },
+  {
+    "id": "shoe_010",
+    "name": "Saucony Kinvara 14",
+    "description": "Lightweight performance trainer for speed workouts and race day with minimal drop design.",
+    "price": 130,
+    "category": "running shoes",
+    "tags": ["running", "racing", "lightweight", "speed"]
+  },
+  {
+    "id": "apparel_001",
+    "name": "Nike Dri-FIT Running Tee",
+    "description": "Moisture-wicking short-sleeve shirt that keeps you cool and dry during intense workouts.",
+    "price": 35,
+    "category": "apparel",
+    "tags": ["apparel", "running", "moisture-wicking", "shirt"]
+  },
+  {
+    "id": "apparel_002",
+    "name": "Adidas Own The Run Shorts",
+    "description": "Lightweight running shorts with built-in brief and reflective details for early morning runs.",
+    "price": 30,
+    "category": "apparel",
+    "tags": ["apparel", "running", "shorts", "lightweight"]
+  },
+  {
+    "id": "apparel_003",
+    "name": "Lululemon Align High-Rise Legging",
+    "description": "Buttery-soft yoga and gym legging with four-way stretch for unrestricted movement.",
+    "price": 98,
+    "category": "apparel",
+    "tags": ["apparel", "gym", "yoga", "leggings", "workout"]
+  },
+  {
+    "id": "apparel_004",
+    "name": "Under Armour HeatGear Compression Top",
+    "description": "Compression fit base layer for gym training that supports muscles and wicks sweat fast.",
+    "price": 45,
+    "category": "apparel",
+    "tags": ["apparel", "gym", "compression", "training", "workout"]
+  },
+  {
+    "id": "apparel_005",
+    "name": "Nike Pro Warm Training Hoodie",
+    "description": "Warm fleece hoodie perfect for outdoor runs and gym warm-ups in cooler weather.",
+    "price": 65,
+    "category": "apparel",
+    "tags": ["apparel", "gym", "warmup", "hoodie", "training"]
+  },
+  {
+    "id": "acc_001",
+    "name": "Garmin Forerunner 265",
+    "description": "GPS running watch with advanced training metrics, heart rate monitoring, and multi-sport modes.",
+    "price": 450,
+    "category": "accessories",
+    "tags": ["accessories", "running", "GPS", "watch", "fitness tracker"]
+  },
+  {
+    "id": "acc_002",
+    "name": "Hydro Flask 32oz Water Bottle",
+    "description": "Insulated stainless steel bottle keeps drinks cold for 24 hours during long workouts.",
+    "price": 45,
+    "category": "accessories",
+    "tags": ["accessories", "hydration", "gym", "running", "bottle"]
+  },
+  {
+    "id": "acc_003",
+    "name": "Fitbit Charge 6",
+    "description": "Fitness tracker with heart rate, sleep tracking, and workout modes for everyday health monitoring.",
+    "price": 160,
+    "category": "accessories",
+    "tags": ["accessories", "fitness tracker", "gym", "health"]
+  },
+  {
+    "id": "acc_004",
+    "name": "Nike Heritage Gym Sack",
+    "description": "Lightweight drawstring gym bag with zip pocket for shoes, towel, and workout essentials.",
+    "price": 25,
+    "category": "accessories",
+    "tags": ["accessories", "gym", "bag", "storage"]
+  },
+  {
+    "id": "acc_005",
+    "name": "TriggerPoint GRID Foam Roller",
+    "description": "Multi-density foam roller for muscle recovery after intense gym sessions and long runs.",
+    "price": 40,
+    "category": "accessories",
+    "tags": ["accessories", "recovery", "gym", "foam roller"]
+  },
+  {
+    "id": "shoe_011",
+    "name": "Hoka Clifton 9",
+    "description": "Max-cushion daily trainer with plush ride, popular among runners seeking comfort over long distances.",
+    "price": 145,
+    "category": "running shoes",
+    "tags": ["running", "cushioned", "comfort", "daily trainer"]
+  },
+  {
+    "id": "shoe_012",
+    "name": "Puma Velocity Nitro 2",
+    "description": "Responsive daily runner with Nitro foam at a mid-range price, great value for everyday miles.",
+    "price": 95,
+    "category": "running shoes",
+    "tags": ["running", "value", "responsive", "daily training"]
+  },
+  {
+    "id": "apparel_006",
+    "name": "Champion Powerblend Joggers",
+    "description": "Comfortable fleece joggers for gym warm-ups and casual wear with tapered fit and side pockets.",
+    "price": 40,
+    "category": "apparel",
+    "tags": ["apparel", "gym", "joggers", "casual", "warmup"]
+  },
+  {
+    "id": "shoe_013",
+    "name": "Converse Chuck Taylor All Star",
+    "description": "Classic canvas sneaker for casual everyday wear, not recommended for serious running.",
+    "price": 60,
+    "category": "casual shoes",
+    "tags": ["casual", "lifestyle", "canvas", "everyday"]
+  },
+  {
+    "id": "shoe_014",
+    "name": "On Cloud 5",
+    "description": "Swiss-engineered lifestyle sneaker with signature CloudTec sole for all-day urban comfort.",
+    "price": 140,
+    "category": "casual shoes",
+    "tags": ["casual", "lifestyle", "comfort", "urban"]
+  }
+]

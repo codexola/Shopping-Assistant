@@ -1,0 +1,18 @@
+version: "3.8"
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fitfind-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: fitfind
+      POSTGRES_PASSWORD: fitfind
+      POSTGRES_DB: fitfind
+    ports:
+      - "5432:5432"
+    volumes:
+      - fitfind_pg_data:/var/lib/postgresql/data
+
+volumes:
+  fitfind_pg_data:
