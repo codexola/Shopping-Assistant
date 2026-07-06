@@ -1,19 +1,16 @@
 const SESSION_KEY = "fitfind_session_id";
 
-/** ブラウザでは同一オリジン（Next.jsプロキシ経由）、SSRではローカルバックエンド */
+const DEFAULT_BACKEND = "http://103.179.45.111:4001";
+
+/**
+ * Browser: same-origin paths → Vercel/Next rewrites → VPS :4001
+ * SSR: direct BACKEND_URL (local dev only; production pages are client-side)
+ */
 function resolveApiUrl(): string {
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    if (typeof window === "undefined") {
-      console.warn(
-        "[FitFind] NEXT_PUBLIC_API_URL causes mixed-content on HTTPS. Use BACKEND_URL instead."
-      );
-    }
-    return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, "");
-  }
   if (typeof window !== "undefined") {
-    return ""; // same-origin → Next.js rewrites → backend
+    return "";
   }
-  return (process.env.BACKEND_URL ?? "http://localhost:4000").replace(/\/$/, "");
+  return (process.env.BACKEND_URL ?? DEFAULT_BACKEND).replace(/\/$/, "");
 }
 
 export function getApiUrl(): string {

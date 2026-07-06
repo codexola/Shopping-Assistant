@@ -19,5 +19,20 @@ module.exports = {
       merge_logs: true,
       time: true,
     },
+    {
+      name: "fitfind-proxy",
+      script: path.join(__dirname, "..", "deploy", "http-proxy.js"),
+      instances: 1,
+      autorestart: true,
+      watch: false,
+      env: {
+        PROXY_PORT: 80,
+        PROXY_TARGET_PORT: 4001,
+      },
+      error_file: path.join(__dirname, "logs", "proxy-error.log"),
+      out_file: path.join(__dirname, "logs", "proxy-out.log"),
+      merge_logs: true,
+      time: true,
+    },
   ],
 };

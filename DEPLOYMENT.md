@@ -3,7 +3,7 @@
 | Component | Host | URL |
 |-----------|------|-----|
 | **Frontend** (Next.js) | Vercel | `https://your-app.vercel.app` |
-| **Backend API** (Express) | VPS `103.179.45.111` | `http://103.179.45.111` (nginx → :4000) |
+| **Backend API** (Express) | VPS `103.179.45.111` | `http://103.179.45.111:4001` |
 | **PostgreSQL** | VPS (same machine) | `localhost:5432` |
 | **Pinecone** | Pinecone Cloud | Managed |
 | **PayPal + USDT** | PayPal API + BSC | Merchant: `vantran19822025@gmail.com` |
@@ -15,7 +15,7 @@
 ```
 ┌─────────────────────────┐         ┌────────────────────────────────┐
 │  Vercel (HTTPS)         │  HTTP   │  VPS 103.179.45.111             │
-│  Next.js UI             │ ──────► │  nginx (:80) → Express (:4000) │
+│  Next.js UI             │ ──────► │  FitFind API (:4001)            │
 │  /api/* rewrites ───────┼────────►│    ├── PostgreSQL              │
 │  (server-side proxy)    │         │    ├── Pinecone                │
 └─────────────────────────┘         │    ├── Claude / OpenAI         │
@@ -51,11 +51,11 @@ nano .env
 **Required `backend/.env` values:**
 
 ```env
-PORT=4000
+PORT=4001
 NODE_ENV=production
-VPS_PUBLIC_URL=http://103.179.45.111
+VPS_PUBLIC_URL=http://103.179.45.111:4001
 
-CORS_ORIGINS=https://your-app.vercel.app
+CORS_ORIGINS=https://shopping-assistant-ten.vercel.app
 ALLOW_VERCEL_ORIGINS=true
 
 DATABASE_URL=postgresql://fitfind:YOUR_PASSWORD@localhost:5432/fitfind
@@ -91,7 +91,7 @@ This runs: `npm install` → `build` → `db:migrate` → `db:seed` → PM2 star
 ### 1.4 Verify VPS
 
 ```bash
-curl http://103.179.45.111/health
+curl http://103.179.45.111:4001/health
 ```
 
 Expected:
@@ -128,7 +128,7 @@ bash deploy/vps-deploy.sh
 
 | Key | Value | Notes |
 |-----|-------|-------|
-| `BACKEND_URL` | `http://103.179.45.111` | nginx on port 80 |
+| `BACKEND_URL` | `http://103.179.45.111:4001` | Vercel rewrites proxy to VPS |
 
 **Do NOT set `NEXT_PUBLIC_API_URL`** — it causes mixed-content errors.
 
@@ -183,9 +183,9 @@ pm2 restart fitfind-api
 | `/api/checkout/*` | PayPal + Crypto |
 | `/api/products` | Product catalog |
 | `/api/analytics` | Event logging |
-| `/api/featured` | Next.js route → VPS + cache fallback |
-| `/api/image-proxy` | Runs on Vercel (image CDN proxy) |
-| `/health` | Next.js route → VPS health check |
+| `/api/featured` | Featured products cache |
+| `/api/image-proxy` | Product image CDN proxy |
+| `/health` | API health check |
 
 ---
 
@@ -193,9 +193,9 @@ pm2 restart fitfind-api
 
 | Issue | Fix |
 |-------|-----|
-| Demo mode banner | VPS down or `BACKEND_URL` wrong on Vercel — redeploy after fixing |
+| Demo mode banner | Set `BACKEND_URL=http://103.179.45.111:4001` on Vercel and redeploy |
 | CORS error | Add Vercel URL to `CORS_ORIGINS`; `ALLOW_VERCEL_ORIGINS=true` covers previews |
-| Chat error | Check `ANTHROPIC_API_KEY`; `curl http://103.179.45.111/health` |
+| Chat error | Check `ANTHROPIC_API_KEY`; `curl http://103.179.45.111:4001/health` |
 | PayPal redirect wrong | `FRONTEND_URL` must match exact Vercel URL |
 | PostgreSQL fail | Check `DATABASE_URL`; `systemctl status postgresql` |
 | No product images | Run `npm run scrape:trending` on VPS |
@@ -209,7 +209,7 @@ pm2 restart fitfind-api
 - [ ] Set `ADMIN_API_KEY` (protects `/api/admin/seed`)
 - [ ] Use `PAYPAL_MODE=live` for real payments
 - [ ] Add HTTPS to VPS (Certbot + Let's Encrypt) when ready
-- [ ] Close port 4000 publicly (use nginx :80 only): `ufw delete allow 4000`
+- [ ] Open port 4001 on VPS firewall for Vercel edge rewrites
 - [ ] Never commit `.env` files to git
 
 ---
@@ -227,4 +227,4 @@ npm run dev
 npm run dev:all
 ```
 
-Local `.env.local`: `BACKEND_URL=http://localhost:4000`
+Local `.env.local`: `BACKEND_URL=http://localhost:4002` (dev API; production PM2 uses :4001)

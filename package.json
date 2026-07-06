@@ -5,6 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "dev:backend": "cd backend && npm run dev",
+    "dev:web": "next dev",
     "dev:all": "concurrently -n web,api -c blue,green \"npm run dev\" \"npm run dev:backend\"",
     "build": "next build",
     "start": "next start",

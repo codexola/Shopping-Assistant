@@ -34,12 +34,14 @@ npm install
 npm run build
 
 mkdir -p logs
-pm2 delete fitfind-api 2>/dev/null || true
+pm2 delete fitfind-api fitfind-proxy 2>/dev/null || true
 pm2 start ecosystem.config.js
 pm2 save
 
 echo ""
-echo "=== FitFind API started on port 4001 ==="
+echo "=== FitFind API :4001 + port-80 proxy (for Vercel) ==="
 sleep 2
-curl -sf http://127.0.0.1:4001/health | head -c 300 || echo "Health check failed — check logs: pm2 logs fitfind-api"
+curl -sf http://127.0.0.1:4001/health | head -c 300 || echo "API health failed — pm2 logs fitfind-api"
+echo ""
+curl -sf http://127.0.0.1/health | head -c 300 || echo "Proxy health failed — pm2 logs fitfind-proxy"
 echo ""

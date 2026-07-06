@@ -22,6 +22,7 @@ router.get("/", async (_req: Request, res: Response) => {
   const paypalConnected = isPayPalConfigured() ? await verifyPayPalConnection() : false;
 
   res.json({
+    name: "FitFind API",
     status: "ok",
     timestamp: new Date().toISOString(),
     vps: config.vpsPublicUrl,
