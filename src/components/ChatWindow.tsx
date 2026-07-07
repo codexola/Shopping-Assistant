@@ -99,32 +99,42 @@ export function ChatWindow() {
         )
       );
     } catch {
-      const local = generateLocalChatResponse(message);
-      const products = local.products;
-      let fullText = "";
-
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === assistantId ? { ...m, products, isStreaming: true } : m
-        )
-      );
-
-      await streamLocalResponse(local.text, (chunk) => {
-        fullText += chunk;
+      if (apiOnline) {
         setMessages((prev) =>
           prev.map((m) =>
-            m.id === assistantId ? { ...m, content: fullText, products } : m
+            m.id === assistantId
+              ? { ...m, content: ja.errorApi, products: [], isStreaming: false }
+              : m
           )
         );
-      });
+      } else {
+        const local = generateLocalChatResponse(message);
+        const products = local.products;
+        let fullText = "";
 
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.id === assistantId
-            ? { ...m, content: fullText, products, isStreaming: false }
-            : m
-        )
-      );
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId ? { ...m, products, isStreaming: true } : m
+          )
+        );
+
+        await streamLocalResponse(local.text, (chunk) => {
+          fullText += chunk;
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantId ? { ...m, content: fullText, products } : m
+            )
+          );
+        });
+
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? { ...m, content: fullText, products, isStreaming: false }
+              : m
+          )
+        );
+      }
     } finally {
       setLoading(false);
     }

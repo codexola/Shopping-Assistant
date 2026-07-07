@@ -1,4 +1,5 @@
 import { pool } from "../db/pool";
+import { isDbError } from "../db/errors";
 import type { MarketplaceId } from "./marketplaces";
 import type { ScrapedProduct } from "../types";
 
@@ -9,11 +10,16 @@ export async function logScrapeJob(
   productsFound: number,
   status: "completed" | "failed" | "partial"
 ): Promise<void> {
-  await pool.query(
-    `INSERT INTO scrape_jobs (session_id, query, marketplaces, products_found, status)
-     VALUES ($1, $2, $3, $4, $5)`,
-    [sessionId ?? null, query, marketplaces, productsFound, status]
-  );
+  try {
+    await pool.query(
+      `INSERT INTO scrape_jobs (session_id, query, marketplaces, products_found, status)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [sessionId ?? null, query, marketplaces, productsFound, status]
+    );
+  } catch (err) {
+    if (!isDbError(err)) throw err;
+    // non-fatal when PostgreSQL is unavailable
+  }
 }
 
 export async function getRecentScrapeJobs(limit = 20) {

@@ -1,4 +1,5 @@
 import { pool } from "../db/pool";
+import { isDbError } from "../db/errors";
 import type { CartItem } from "../types";
 import {
   enableMemoryMode,
@@ -21,11 +22,6 @@ interface CartRow {
   source_url: string | null;
   marketplace: string | null;
   currency: string | null;
-}
-
-function isDbError(err: unknown): boolean {
-  const code = (err as { code?: string })?.code;
-  return code === "28P01" || code === "ECONNREFUSED" || code === "ENOTFOUND" || code === "3D000";
 }
 
 export async function getOrCreateSession(sessionId?: string): Promise<string> {

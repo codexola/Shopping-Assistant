@@ -1,14 +1,20 @@
 import { pool } from "../db/pool";
+import { isDbError } from "../db/errors";
 import type { AnalyticsEvent } from "../types";
 
 export async function logEvent(
   event: AnalyticsEvent,
   sessionId?: string
 ): Promise<void> {
-  await pool.query(
-    "INSERT INTO analytics_events (session_id, event_type, payload) VALUES ($1, $2, $3)",
-    [sessionId ?? null, event.type, JSON.stringify(event)]
-  );
+  try {
+    await pool.query(
+      "INSERT INTO analytics_events (session_id, event_type, payload) VALUES ($1, $2, $3)",
+      [sessionId ?? null, event.type, JSON.stringify(event)]
+    );
+  } catch (err) {
+    if (!isDbError(err)) throw err;
+    // non-fatal when PostgreSQL is unavailable
+  }
 }
 
 export async function getRecentEvents(limit = 100) {
@@ -26,21 +32,26 @@ export async function saveConversation(
   sessionId: string,
   messages: { role: string; content: string }[]
 ): Promise<void> {
-  const existing = await pool.query(
-    "SELECT id FROM conversations WHERE session_id = $1",
-    [sessionId]
-  );
+  try {
+    const existing = await pool.query(
+      "SELECT id FROM conversations WHERE session_id = $1",
+      [sessionId]
+    );
 
-  if (existing.rows[0]) {
-    await pool.query(
-      "UPDATE conversations SET messages = $1, updated_at = NOW() WHERE session_id = $2",
-      [JSON.stringify(messages), sessionId]
-    );
-  } else {
-    await pool.query(
-      "INSERT INTO conversations (session_id, messages) VALUES ($1, $2)",
-      [sessionId, JSON.stringify(messages)]
-    );
+    if (existing.rows[0]) {
+      await pool.query(
+        "UPDATE conversations SET messages = $1, updated_at = NOW() WHERE session_id = $2",
+        [JSON.stringify(messages), sessionId]
+      );
+    } else {
+      await pool.query(
+        "INSERT INTO conversations (session_id, messages) VALUES ($1, $2)",
+        [sessionId, JSON.stringify(messages)]
+      );
+    }
+  } catch (err) {
+    if (!isDbError(err)) throw err;
+    // non-fatal when PostgreSQL is unavailable
   }
 }
 

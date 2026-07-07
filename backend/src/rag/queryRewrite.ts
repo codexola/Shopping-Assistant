@@ -40,12 +40,30 @@ Reply with ONLY the rewritten search query (one line, no quotes).`,
 
 function expandQueryLocally(message: string): string {
   const lower = message.toLowerCase();
-  if (lower.includes("japan") || lower.includes("rakuten") || lower.includes("amazon")) return "electronics fashion Japan";
-  if (lower.includes("vietnam") || lower.includes("shopee") || lower.includes("lazada")) return "electronics fashion Vietnam";
-  if (lower.includes("gym") || lower.includes("workout")) return "gym training shoes apparel workout gear";
-  if (lower.includes("run") || lower.includes("jog")) return "running shoes sports";
-  if (lower.includes("cheap") || lower.includes("budget")) return "budget affordable products";
-  if (lower.includes("fashion") || lower.includes("clothes")) return "fashion clothing apparel";
+  if (lower.includes("japan") || lower.includes("rakuten") || lower.includes("楽天") || lower.includes("amazon")) {
+    return "electronics fashion Japan";
+  }
+  if (lower.includes("vietnam") || lower.includes("shopee") || lower.includes("lazada") || lower.includes("ベトナム")) {
+    return "electronics fashion Vietnam";
+  }
+  if (lower.includes("gym") || lower.includes("workout") || lower.includes("トレーニング")) {
+    return "gym training shoes apparel workout gear";
+  }
+  if (lower.includes("run") || lower.includes("jog") || lower.includes("ランニング") || lower.includes("シューズ")) {
+    return "running shoes sports";
+  }
+  if (lower.includes("cheap") || lower.includes("budget") || lower.includes("万円") || lower.includes("予算")) {
+    return "budget affordable products";
+  }
+  if (lower.includes("fashion") || lower.includes("clothes") || lower.includes("ファッション") || lower.includes("zozotown")) {
+    return "fashion clothing apparel";
+  }
+  if (lower.includes("美容") || lower.includes("コスメ") || lower.includes("beauty")) {
+    return "beauty cosmetics skincare";
+  }
+  if (lower.includes("電子") || lower.includes("ガジェット") || lower.includes("electronics")) {
+    return "electronics gadgets devices";
+  }
   return message;
 }
 

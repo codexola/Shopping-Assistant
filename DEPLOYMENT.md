@@ -227,4 +227,4 @@ npm run dev
 npm run dev:all
 ```
 
-Local `.env.local`: `BACKEND_URL=http://localhost:4002` (dev API; production PM2 uses :4001)
+Local `.env`: `BACKEND_URL=http://localhost:4010` (local `npm run dev`; PM2 production uses :4001)

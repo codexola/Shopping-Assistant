@@ -42,5 +42,5 @@ echo "=== Deploy complete ==="
 pm2 status fitfind-api
 echo ""
 echo "Health check:"
-curl -sf "http://127.0.0.1:4000/health" | head -c 500 || echo "Health check failed"
+curl -sf "http://127.0.0.1:4001/health" | head -c 500 || echo "Health check failed"
 echo ""

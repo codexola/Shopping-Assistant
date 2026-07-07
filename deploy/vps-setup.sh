@@ -37,7 +37,7 @@ ln -sf /etc/nginx/sites-available/fitfind /etc/nginx/sites-enabled/
 rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
 
-# Firewall — port 80 for nginx, 4000 optional (close after nginx works)
+# Firewall — port 80 for nginx, 4001 for API (Vercel rewrites)
 ufw allow 22/tcp
 ufw allow 80/tcp
 ufw allow 4001/tcp

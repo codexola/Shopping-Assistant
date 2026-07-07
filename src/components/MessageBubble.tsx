@@ -68,9 +68,13 @@ export function MessageBubble({
         >
           {!isUser && (
             <div className="mb-2 flex items-center gap-2.5">
-              <div className="flex h-7 w-7 items-center justify-center rounded-xl bg-gradient-to-br from-navy-light to-mint text-[10px] font-bold text-white shadow-sm">
-                AI
-              </div>
+              <img
+                src="/images/ai-receptionist.svg"
+                alt={ja.assistantLabel}
+                width={28}
+                height={28}
+                className="h-7 w-7 shrink-0 rounded-xl object-cover shadow-sm"
+              />
               <span className="text-xs font-semibold text-navy/55">{ja.assistantLabel}</span>
             </div>
           )}

@@ -11,7 +11,10 @@ import type { NextConfig } from "next";
  * Do NOT set NEXT_PUBLIC_API_URL on Vercel.
  */
 const backendUrl = (
-  process.env.BACKEND_URL ?? "http://103.179.45.111:4001"
+  process.env.BACKEND_URL ??
+  (process.env.NODE_ENV === "production"
+    ? "http://103.179.45.111:4001"
+    : "http://localhost:4010")
 ).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {

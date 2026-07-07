@@ -2,7 +2,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 export const config = {
-  port: parseInt(process.env.PORT ?? "4000", 10),
+  port: parseInt(process.env.PORT ?? "4001", 10),
   nodeEnv: process.env.NODE_ENV ?? "development",
   vpsPublicUrl: process.env.VPS_PUBLIC_URL ?? "http://103.179.45.111",
   corsOrigins: (process.env.CORS_ORIGINS ?? "http://localhost:3000").split(",").map((s) => s.trim()),

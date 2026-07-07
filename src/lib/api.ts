@@ -1,6 +1,9 @@
 const SESSION_KEY = "fitfind_session_id";
 
-const DEFAULT_BACKEND = "http://103.179.45.111:4001";
+const DEFAULT_BACKEND =
+  process.env.NODE_ENV === "production"
+    ? "http://103.179.45.111:4001"
+    : "http://localhost:4010";
 
 /**
  * Browser: same-origin paths → Vercel/Next rewrites → VPS :4001
