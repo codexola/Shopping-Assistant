@@ -2,7 +2,7 @@
 
 | Component | Host | URL |
 |-----------|------|-----|
-| **Frontend** (Next.js) | Vercel | `https://your-app.vercel.app` |
+| **Frontend** (Next.js) | Vercel + custom domain | `https://shopping-assistant-ten.vercel.app` / `https://shopping-assistant-ten.shop` |
 | **Backend API** (Express) | VPS `103.179.45.111` | `http://103.179.45.111:4001` |
 | **PostgreSQL** | VPS (same machine) | `localhost:5432` |
 | **Pinecone** | Pinecone Cloud | Managed |
@@ -55,10 +55,10 @@ PORT=4001
 NODE_ENV=production
 VPS_PUBLIC_URL=http://103.179.45.111:4001
 
-CORS_ORIGINS=https://shopping-assistant-ten.vercel.app
+CORS_ORIGINS=https://shopping-assistant-ten.vercel.app,https://shopping-assistant-ten.shop
 ALLOW_VERCEL_ORIGINS=true
 
-DATABASE_URL=postgresql://fitfind:YOUR_PASSWORD@localhost:5432/fitfind
+DATABASE_URL=postgresql://fitfind:1234@localhost:5432/fitfind
 ADMIN_API_KEY=your_long_random_secret
 
 ANTHROPIC_API_KEY=sk-ant-...
@@ -76,7 +76,7 @@ CRYPTO_CURRENCY=USDT
 CRYPTO_NETWORK=BEP20
 JPY_PER_USDT=150
 
-FRONTEND_URL=https://your-app.vercel.app
+FRONTEND_URL=https://shopping-assistant-ten.shop
 ```
 
 ### 1.3 Deploy backend

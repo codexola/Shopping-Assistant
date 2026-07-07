@@ -2,6 +2,7 @@
 
 import type { Product } from "@/lib/types";
 import { ja } from "@/lib/i18n/ja";
+import { APP_ICON } from "@/lib/branding";
 import { highlightProducts } from "@/lib/highlightProducts";
 import { ProductCard } from "./ProductCard";
 
@@ -69,7 +70,7 @@ export function MessageBubble({
           {!isUser && (
             <div className="mb-2 flex items-center gap-2.5">
               <img
-                src="/images/ai-receptionist.svg"
+                src={APP_ICON}
                 alt={ja.assistantLabel}
                 width={28}
                 height={28}

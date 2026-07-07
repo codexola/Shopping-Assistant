@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ChatWindow } from "./ChatWindow";
 import { HeroPanel } from "./HeroPanel";
 import { ja } from "@/lib/i18n/ja";
+import { APP_ICON } from "@/lib/branding";
 
 type MobileTab = "chat" | "products";
 
@@ -34,8 +35,14 @@ export function AppShell({ cartCount, onCartOpen }: AppShellProps) {
       >
         <header className="glass-panel z-20 flex h-16 shrink-0 items-center justify-between border-b border-navy/8 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-navy to-navy-light text-sm font-bold text-white shadow-soft">
-              FF
+            <div className="relative h-11 w-11 shrink-0 overflow-hidden rounded-2xl shadow-soft ring-2 ring-white/20">
+              <img
+                src={APP_ICON}
+                alt={ja.appName}
+                width={44}
+                height={44}
+                className="h-full w-full object-cover"
+              />
               <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-mint" />
             </div>
             <div className="min-w-0">

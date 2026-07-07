@@ -7,7 +7,7 @@ services:
     restart: unless-stopped
     environment:
       POSTGRES_USER: fitfind
-      POSTGRES_PASSWORD: fitfind
+      POSTGRES_PASSWORD: "1234"
       POSTGRES_DB: fitfind
     ports:
       - "5432:5432"

@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans_JP, Noto_Serif_JP } from "next/font/google";
+import { APP_ICON } from "@/lib/branding";
 import "./globals.css";
 
 const notoSansJP = Noto_Sans_JP({
@@ -19,6 +20,10 @@ const notoSerifJP = Noto_Serif_JP({
 export const metadata: Metadata = {
   title: "FitFind — AIショッピングアシスタント",
   description: "日本・ベトナムのECマーケットプレイスから商品を自動検索。AIが最適な商品をご提案します。",
+  icons: {
+    icon: APP_ICON,
+    apple: APP_ICON,
+  },
 };
 
 export const viewport: Viewport = {
