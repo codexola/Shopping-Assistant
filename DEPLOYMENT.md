@@ -193,7 +193,8 @@ pm2 restart fitfind-api
 
 | Issue | Fix |
 |-------|-----|
-| Demo mode banner | Set `BACKEND_URL=http://103.179.45.111:4001` on Vercel and redeploy |
+| Demo mode banner / 502 on `.shop` | Backend down — SSH to VPS and run `pm2 status`; if empty run `cd backend && pm2 start ecosystem.config.js && pm2 save` |
+| Demo mode banner | Set `BACKEND_URL=http://103.179.45.111:4001` on Vercel and redeploy (or `http://103.179.45.111` port 80) |
 | CORS error | Add Vercel URL to `CORS_ORIGINS`; `ALLOW_VERCEL_ORIGINS=true` covers previews |
 | Chat error | Check `ANTHROPIC_API_KEY`; `curl http://103.179.45.111:4001/health` |
 | PayPal redirect wrong | `FRONTEND_URL` must match exact Vercel URL |
