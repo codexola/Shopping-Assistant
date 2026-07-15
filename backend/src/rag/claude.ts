@@ -3,30 +3,50 @@ import { config } from "../config";
 
 const client = new Anthropic({ apiKey: config.anthropicApiKey });
 
+async function* streamMock(
+  prompt: string
+): AsyncGenerator<string, void, unknown> {
+  const mock = generateMockResponse(prompt);
+  for (const segment of mock.split(/(?<=。|、|！|？)/)) {
+    if (!segment) continue;
+    yield segment;
+    await new Promise((r) => setTimeout(r, 25));
+  }
+}
+
 export async function* streamResponse(
   prompt: string
 ): AsyncGenerator<string, void, unknown> {
   if (!config.anthropicApiKey) {
-    const mock = generateMockResponse(prompt);
-    for (const segment of mock.split(/(?<=。|、|！|？)/)) {
-      if (!segment) continue;
-      yield segment;
-      await new Promise((r) => setTimeout(r, 25));
-    }
+    yield* streamMock(prompt);
     return;
   }
 
-  const stream = await client.messages.stream({
-    model: config.anthropicModel,
-    max_tokens: 1024,
-    messages: [{ role: "user", content: prompt }],
-  });
+  let received = false;
+  try {
+    const stream = await client.messages.stream({
+      model: config.anthropicModel,
+      max_tokens: 1024,
+      messages: [{ role: "user", content: prompt }],
+    });
 
-  for await (const event of stream) {
-    if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
-      yield event.delta.text;
+    for await (const event of stream) {
+      if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+        received = true;
+        yield event.delta.text;
+      }
     }
+  } catch (err) {
+    // No credits, rate limit, network error, etc. — degrade gracefully to a
+    // helpful mock answer instead of failing the whole chat request.
+    console.warn(
+      `[claude] Anthropic API unavailable — falling back to mock response: ${(err as Error).message}`
+    );
+    if (!received) yield* streamMock(prompt);
+    return;
   }
+
+  if (!received) yield* streamMock(prompt);
 }
 
 function formatPrice(price: string, currency?: string): string {

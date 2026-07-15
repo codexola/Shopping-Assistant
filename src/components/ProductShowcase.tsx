@@ -11,6 +11,25 @@ import {
 } from "@/lib/featured";
 import { featuredProducts as staticFallback } from "@/lib/i18n/ja";
 import { ja } from "@/lib/i18n/ja";
+import { apiFetch } from "@/lib/api";
+
+function resolveProductUrl(product: Product): string {
+  if (product.sourceUrl) return product.sourceUrl;
+  return `https://www.amazon.co.jp/s?k=${encodeURIComponent(product.name)}`;
+}
+
+function trackProductClick(product: Product): void {
+  void apiFetch("/api/analytics", {
+    method: "POST",
+    body: JSON.stringify({
+      type: "product_click",
+      productId: product.id,
+      productName: product.name,
+    }),
+  }).catch(() => {
+    // non-blocking
+  });
+}
 
 function formatUpdatedAt(iso: string | null): string {
   if (!iso) return "";
@@ -55,8 +74,12 @@ function ProductRow({
   index: number;
 }) {
   return (
-    <article
-      className="card-3d group relative overflow-hidden rounded-2xl border border-white/10 bg-white/8 p-3 backdrop-blur-sm transition-colors hover:border-sakura/30 hover:bg-white/12"
+    <a
+      href={resolveProductUrl(product)}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => trackProductClick(product)}
+      className="card-3d group relative block cursor-pointer overflow-hidden rounded-2xl border border-white/10 bg-white/8 p-3 backdrop-blur-sm transition-colors hover:border-sakura/30 hover:bg-white/12 focus:outline-none focus-visible:ring-2 focus-visible:ring-sakura/50"
       style={{ animationDelay: `${index * 0.08}s` }}
     >
       <div className="flex gap-3">
@@ -93,19 +116,12 @@ function ProductRow({
           <p className="mt-1 line-clamp-2 text-[10px] leading-relaxed text-white/55 sm:text-[11px]">
             {product.description}
           </p>
-          {product.sourceUrl && (
-            <a
-              href={product.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-1.5 inline-block text-[10px] font-medium text-sakura/90 hover:text-sakura"
-            >
-              {ja.viewStore} →
-            </a>
-          )}
+          <span className="mt-1.5 inline-block text-[10px] font-medium text-sakura/90 group-hover:text-sakura">
+            {ja.viewStore} →
+          </span>
         </div>
       </div>
-    </article>
+    </a>
   );
 }
 
