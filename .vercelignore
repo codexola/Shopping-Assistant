@@ -1,0 +1,7 @@
+backend
+backend/**
+*.md
+.env
+.env.*
+!.env.example
+!.env.production.example
