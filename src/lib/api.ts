@@ -49,7 +49,11 @@ function buildUrl(path: string): string {
 
 export async function checkApiHealth(): Promise<boolean> {
   try {
-    const res = await fetch(buildUrl("/health"), { method: "GET", cache: "no-store" });
+    const res = await fetch(buildUrl("/health"), {
+      method: "GET",
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000),
+    });
     if (!res.ok) return false;
     const data = (await res.json()) as { status?: string; name?: string };
     return data.status === "ok" || data.name === "FitFind API";
@@ -65,6 +69,7 @@ export async function apiFetch<T>(
   const res = await fetch(buildUrl(path), {
     ...options,
     headers: { ...getHeaders(), ...options.headers },
+    signal: options.signal ?? AbortSignal.timeout(45000),
   });
 
   handleSessionHeader(res);
@@ -86,6 +91,7 @@ export async function apiStream(
     method: "POST",
     headers: getHeaders(),
     body: JSON.stringify(body),
+    signal: AbortSignal.timeout(60000),
   });
 
   handleSessionHeader(res);

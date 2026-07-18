@@ -3,6 +3,21 @@ import { config } from "../config";
 
 const client = new Anthropic({ apiKey: config.anthropicApiKey });
 
+/** Skip Anthropic for a while after billing/auth failures (avoids multi-second delays). */
+let anthropicCooldownUntil = 0;
+
+function isBillingOrAuthError(err: unknown): boolean {
+  const msg = (err as Error)?.message ?? String(err);
+  return (
+    msg.includes("credit balance") ||
+    msg.includes("billing") ||
+    msg.includes("authentication") ||
+    msg.includes("invalid x-api-key") ||
+    msg.includes("401") ||
+    msg.includes("403")
+  );
+}
+
 async function* streamMock(
   prompt: string
 ): AsyncGenerator<string, void, unknown> {
@@ -10,14 +25,14 @@ async function* streamMock(
   for (const segment of mock.split(/(?<=。|、|！|？)/)) {
     if (!segment) continue;
     yield segment;
-    await new Promise((r) => setTimeout(r, 25));
+    await new Promise((r) => setTimeout(r, 15));
   }
 }
 
 export async function* streamResponse(
   prompt: string
 ): AsyncGenerator<string, void, unknown> {
-  if (!config.anthropicApiKey) {
+  if (!config.anthropicApiKey || Date.now() < anthropicCooldownUntil) {
     yield* streamMock(prompt);
     return;
   }
@@ -37,11 +52,13 @@ export async function* streamResponse(
       }
     }
   } catch (err) {
-    // No credits, rate limit, network error, etc. — degrade gracefully to a
-    // helpful mock answer instead of failing the whole chat request.
     console.warn(
       `[claude] Anthropic API unavailable — falling back to mock response: ${(err as Error).message}`
     );
+    if (isBillingOrAuthError(err)) {
+      anthropicCooldownUntil = Date.now() + 30 * 60 * 1000;
+      console.warn("[claude] Entering 30m mock cooldown after billing/auth error");
+    }
     if (!received) yield* streamMock(prompt);
     return;
   }

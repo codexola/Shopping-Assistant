@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import type { ChatMessage, Product } from "@/lib/types";
 import { formatPrice } from "@/lib/types";
-import { apiFetch, apiStream } from "@/lib/api";
-import { generateLocalChatResponse, streamLocalResponse } from "@/lib/localChat";
+import { apiFetch } from "@/lib/api";
+import { sendChatMessage } from "@/lib/chatClient";
 import { useCart } from "@/contexts/CartContext";
 import { ja } from "@/lib/i18n/ja";
 import { MessageBubble } from "./MessageBubble";
@@ -71,70 +71,36 @@ export function ChatWindow() {
     setLoading(true);
 
     try {
-      let fullText = "";
-      let products: Product[] = [];
-
-      await apiStream(
-        "/api/chat",
-        { message, history, stream: true },
-        (parsed) => {
-          if (parsed.type === "metadata") {
-            products = (parsed.products as Product[]) ?? [];
-          } else if (parsed.type === "text") {
-            fullText += parsed.content as string;
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantId ? { ...m, content: fullText, products } : m
-              )
-            );
-          }
-        }
-      );
+      const result = await sendChatMessage(message, history, (fullText, products) => {
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantId
+              ? { ...m, content: fullText, products, isStreaming: true }
+              : m
+          )
+        );
+      });
 
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantId
-            ? { ...m, content: fullText, products, isStreaming: false }
+            ? {
+                ...m,
+                content: result.text || ja.errorApi,
+                products: result.products,
+                isStreaming: false,
+              }
             : m
         )
       );
     } catch {
-      if (apiOnline) {
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantId
-              ? { ...m, content: ja.errorApi, products: [], isStreaming: false }
-              : m
-          )
-        );
-      } else {
-        const local = generateLocalChatResponse(message);
-        const products = local.products;
-        let fullText = "";
-
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantId ? { ...m, products, isStreaming: true } : m
-          )
-        );
-
-        await streamLocalResponse(local.text, (chunk) => {
-          fullText += chunk;
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantId ? { ...m, content: fullText, products } : m
-            )
-          );
-        });
-
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.id === assistantId
-              ? { ...m, content: fullText, products, isStreaming: false }
-              : m
-          )
-        );
-      }
+      setMessages((prev) =>
+        prev.map((m) =>
+          m.id === assistantId
+            ? { ...m, content: ja.errorApi, products: [], isStreaming: false }
+            : m
+        )
+      );
     } finally {
       setLoading(false);
     }

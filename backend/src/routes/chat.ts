@@ -4,10 +4,13 @@ import { rewriteQuery, rerankProducts } from "../rag/queryRewrite";
 import { buildRAGPrompt } from "../rag/contextBuilder";
 import { streamResponse } from "../rag/claude";
 import { logEvent, saveConversation } from "../services/analytics";
-import { scrapeForQuery } from "../scrapers/orchestrator";
+import { scrapeForQuery, type ScrapeResult } from "../scrapers/orchestrator";
 import type { ChatMessage, Product } from "../types";
 
 const router = Router();
+
+/** Keep chat TTFB low for Vercel/edge proxies (SSE/JSON timeouts). */
+const SCRAPE_BUDGET_MS = 4500;
 
 function mergeProducts(scraped: Product[], ranked: Product[]): Product[] {
   const seen = new Set<string>();
@@ -23,6 +26,35 @@ function mergeProducts(scraped: Product[], ranked: Product[]): Product[] {
   return merged.slice(0, 8);
 }
 
+function emptyScrape(): ScrapeResult {
+  return { products: [], marketplaces: [], scraped: 0, source: "fallback" };
+}
+
+async function scrapeWithBudget(
+  message: string,
+  rewrittenQuery: string,
+  sessionId?: string
+): Promise<ScrapeResult> {
+  try {
+    return await Promise.race([
+      scrapeForQuery(message, rewrittenQuery, sessionId),
+      new Promise<ScrapeResult>((resolve) =>
+        setTimeout(() => resolve(emptyScrape()), SCRAPE_BUDGET_MS)
+      ),
+    ]);
+  } catch {
+    return emptyScrape();
+  }
+}
+
+async function collectResponse(prompt: string): Promise<string> {
+  let full = "";
+  for await (const chunk of streamResponse(prompt)) {
+    full += chunk;
+  }
+  return full;
+}
+
 router.post("/", async (req: Request, res: Response) => {
   try {
     const message: string = req.body.message?.trim();
@@ -36,9 +68,11 @@ router.post("/", async (req: Request, res: Response) => {
 
     const rewrittenQuery = await rewriteQuery(message, history);
 
-    const scrapeResult = await scrapeForQuery(message, rewrittenQuery, req.sessionId);
+    const [scrapeResult, searchResults] = await Promise.all([
+      scrapeWithBudget(message, rewrittenQuery, req.sessionId),
+      hybridSearch(rewrittenQuery, { topK: 10 }),
+    ]);
 
-    const searchResults = await hybridSearch(rewrittenQuery, { topK: 10 });
     const ranked = await rerankProducts(
       rewrittenQuery,
       searchResults.map((r) => r.product),
@@ -46,7 +80,6 @@ router.post("/", async (req: Request, res: Response) => {
     );
 
     const products = mergeProducts(scrapeResult.products, ranked);
-
     const prompt = buildRAGPrompt(message, products, history, scrapeResult.marketplaces);
 
     await logEvent(
@@ -79,7 +112,7 @@ router.post("/", async (req: Request, res: Response) => {
     ];
 
     const metadata = {
-      type: "metadata",
+      type: "metadata" as const,
       products,
       rewrittenQuery,
       sessionId: req.sessionId,
@@ -92,11 +125,15 @@ router.post("/", async (req: Request, res: Response) => {
 
     if (stream) {
       res.setHeader("Content-Type", "text/event-stream");
-      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
       res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Accel-Buffering", "no");
       res.setHeader("X-Session-Id", req.sessionId);
 
       res.write(`data: ${JSON.stringify(metadata)}\n\n`);
+      if (typeof (res as Response & { flush?: () => void }).flush === "function") {
+        (res as Response & { flush: () => void }).flush();
+      }
 
       let fullResponse = "";
       try {
@@ -117,10 +154,7 @@ router.post("/", async (req: Request, res: Response) => {
       return;
     }
 
-    let fullResponse = "";
-    for await (const chunk of streamResponse(prompt)) {
-      fullResponse += chunk;
-    }
+    const fullResponse = await collectResponse(prompt);
 
     updatedHistory.push({ role: "assistant", content: fullResponse });
     await saveConversation(req.sessionId, updatedHistory);
@@ -133,6 +167,7 @@ router.post("/", async (req: Request, res: Response) => {
       scrape: metadata.scrape,
     });
   } catch (err) {
+    console.error("[chat] error:", (err as Error).message);
     res.status(500).json({ error: (err as Error).message });
   }
 });

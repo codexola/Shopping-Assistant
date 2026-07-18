@@ -2,5 +2,8 @@
   "framework": "nextjs",
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "regions": ["hnd1"]
+  "regions": ["hnd1"],
+  "env": {
+    "BACKEND_URL": "http://103.179.45.111:4001"
+  }
 }
