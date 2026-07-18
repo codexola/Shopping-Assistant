@@ -7,3 +7,6 @@ backend/.env
 backend/logs/
 data/analytics.jsonl
 *.log
+
+.vercel
+.env*
